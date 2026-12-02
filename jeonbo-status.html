@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027.3.1.자 중학교 전보 현황(실시간)</title>
+<meta name="description" content="교육지원청 전보현황(열람용) 시트를 실시간으로 읽어 교과·지역별 학교 소요·충원을 보여 주는 페이지">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#f5f6f8; --surface:#fff; --surface2:#f0f2f5; --line:#e2e5ea;
+  --text:#191c21; --sub:#5b6370; --faint:#8a929e;
+  --accent:#2357d6; --accent-soft:#e7eefc;
+  --fix:#1f7a3a; --fix-soft:#e5f5ea;
+  --plan:#a86a00; --plan-soft:#fff4dc;
+  --minus:#d02f2f; --minus-soft:#fdeaea;
+  --shadow:0 1px 2px rgba(20,25,35,.05),0 2px 8px rgba(20,25,35,.04);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121417; --surface:#1b1e23; --surface2:#23272d; --line:#2f343c;
+    --text:#e9ecf1; --sub:#a6aebb; --faint:#7d8592;
+    --accent:#7aa2ff; --accent-soft:#1f2b45;
+    --fix:#6fd38c; --fix-soft:#183223;
+    --plan:#f1c25b; --plan-soft:#382c12;
+    --minus:#ff7b7b; --minus-soft:#3d1d1f;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 40px}
+a{color:var(--accent)}
+button,select{font:inherit;color:inherit}
+header{padding:24px 0 12px}
+.eyebrow{font-size:13px;color:var(--sub);font-weight:600}
+h1{font-size:clamp(22px,4.6vw,28px);line-height:1.25;margin:6px 0 8px;letter-spacing:-.02em}
+.meta{font-size:13px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.meta b{color:var(--text)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;text-decoration:none;color:inherit}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.warn{font-size:12.5px;color:var(--sub);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 0;white-space:pre-line}
+.panel{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row + .row{margin-top:10px}
+.label{font-size:13px;color:var(--sub);font-weight:700;min-width:44px}
+select{font-size:16px;font-weight:700;padding:7px 12px;border-radius:10px;border:2px solid var(--accent);background:var(--surface);min-width:180px}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;user-select:none}
+.chk input{margin:0;accent-color:var(--accent);width:16px;height:16px}
+.chk.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.chk.off{opacity:.5;cursor:not-allowed}
+.chk small{color:var(--faint);font-weight:500}
+.sumbar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.sum{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.sum .k{font-size:12.5px;color:var(--sub)}
+.sum .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.sum.fix .v{color:var(--fix)} .sum.plan .v{color:var(--plan)}
+.region{margin:18px 0 8px;font-size:17px;font-weight:800;display:flex;gap:8px;align-items:baseline}
+.region small{font-size:13px;color:var(--sub);font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface2);font-size:12.5px;color:var(--sub);font-weight:700}
+td.n,th.n{text-align:center;font-variant-numeric:tabular-nums;width:64px}
+td.n b{font-size:16px}
+.pos{color:var(--fix)} .plan{color:var(--plan)} .neg{color:var(--minus)} .zero{color:var(--faint)}
+tr.me td{background:var(--accent-soft)}
+.school{font-weight:700}
+.school small{display:block;font-weight:500;color:var(--faint);font-size:12px}
+.why{display:flex;flex-wrap:wrap;gap:4px}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;background:var(--surface2);color:var(--sub);white-space:nowrap}
+.tag.s{background:var(--fix-soft);color:var(--fix)}
+.tag.p{background:var(--plan-soft);color:var(--plan)}
+.tag.c{background:var(--minus-soft);color:var(--minus)}
+.empty{color:var(--sub);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:14px}
+.note{font-size:12.5px;color:var(--sub);margin-top:6px}
+.loading{padding:30px;text-align:center;color:var(--sub)}
+.err{color:var(--minus)}
+@media (max-width:620px){
+  th.hide,td.hide{display:none}
+  td.n,th.n{width:44px;padding:8px 4px}
+  .sum .v{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="eyebrow">2027. 3. 1.자 중학교 전보</div>
+    <h1>교과·지역별 전보 소요·충원 현황</h1>
+    <div class="meta">
+      <span>시트에서 불러온 시각 <b id="fetched">-</b></span>
+      <span>5분마다 자동 갱신</span>
+      <button class="btn" id="reload" type="button">지금 새로 불러오기</button>
+      <a class="btn" id="srcLink" target="_blank" rel="noopener">원본 시트</a>
+      <a class="btn" id="backLink" href="./">← 초빙·우선전보 현황</a>
+    </div>
+    <div class="warn" id="warn">※ 본 전보현황은 확정된 것이 아니고 수시로 변동될 수 있으므로 전보 참고용으로만 활용하시기 바랍니다.</div>
+  </header>
+
+  <div class="panel">
+    <div class="row">
+      <span class="label">나의 교과</span>
+      <select id="subj" aria-label="나의 교과"></select>
+      <label class="chk" id="allSchoolsLbl"><input type="checkbox" id="showZero"> 소요 없는 학교도 보기</label>
+    </div>
+    <div class="row" id="regions" role="group" aria-label="지역"></div>
+  </div>
+
+  <div class="sumbar" id="sumbar" hidden>
+    <div class="sum fix"><div class="k">확정 소요(빈자리 확정)</div><div class="v" id="sFix">0</div></div>
+    <div class="sum plan"><div class="k">예정 소요(취소 가능)</div><div class="v" id="sPlan">0</div></div>
+    <div class="sum"><div class="k">최대 가능 소요</div><div class="v" id="sMax">0</div></div>
+  </div>
+
+  <main id="view"><div class="loading">교육청 시트에서 불러오는 중…</div></main>
+
+  <p class="note">
+    · <b>확정 소요</b> = 정원증가·정년퇴직·만기전보·미발령/면직·별도정원 − (정원감소·초빙·우선전보·전보유예 충원)<br>
+    · <b>예정 소요</b> = 명예퇴직 신청자 + 관내 희망 내신자(본인이 취소할 수 있음) · <b>최대 가능</b> = 확정 + 예정<br>
+    · 사회·과학은 정원과목별로 전보하되, 충원할 때 교과군 안의 과목으로 배치할 수 있어요.<br>
+    · 숫자는 교육지원청 「2027 중학교 전보현황(열람용)」 시트를 그대로 읽어 온 것입니다. 원본이 바뀌면 이 화면도 바뀝니다.
+  </p>
+</div>
+<script>
+const SHEET_ID = "15dAgZ7HMzR9JBKSWmYBCWecHCS7ImjSIbAfgkFTIa2E";
+// 시트 탭(gid)
+const TABS = {남부:0, 영종:1458467322, 북부:1103979737, 동부:772915886, 서해:1654982682, 검단:1171247545, 강화:300667834};
+// 화면의 지역 체크 → 시트 탭. tabs가 비어 있으면 아직 자료 없음.
+const REGIONS = [
+  {key:"관내", label:"관내", sub:"동부", tabs:["동부"]},
+  {key:"남부", label:"남부", tabs:["남부"]},
+  {key:"북부", label:"북부", tabs:["북부"]},
+  {key:"서부", label:"서부", sub:"서해", tabs:["서해"]},
+  {key:"강화", label:"강화", tabs:["강화"]},
+  {key:"기타", label:"기타", sub:"영종·검단", tabs:["영종","검단"]},
+  {key:"중고", label:"중고", sub:"고교 시트 없음", tabs:[]},
+];
+const SUBJECTS = ["국어","도덕윤리","통합사회","일반사회","지리","역사","수학","통합과학","물리","화학","생물","지구과학","체육","음악","미술","영어","일본어","중국어","독일어","프랑스어","스페인어","한문","정보컴퓨터","가정","기술","기계","재료","전기","전자","통신","화공","섬유","건축","토목","상업","디자인","세라믹","사진","인쇄","관광","식품가공","의상","조리","미용","냉동","항해기관","수산해양","연극영화","동물자원","","수석교사","진로진학상담","보건","영양","사서","전문상담","특수"];
+const COL0 = 5; // F열부터 과목
+const SUPPLY = ["정원증가","정년퇴직예정","만기 전보자","미발령, 면직","별도정원 확정"];
+const FILL = ["정원감소","초빙 충원","우선전보 충원","전보유예 충원","조건부유예 충원"];
+const PLAN = ["명예퇴직신청자","관내 희망 내신자"];
+const SHORT = {"정원증가":"정원증가","정년퇴직예정":"정년퇴직","만기 전보자":"만기전보","미발령, 면직":"미발령·면직","별도정원 확정":"별도정원","정원감소":"정원감소","초빙 충원":"초빙","우선전보 충원":"우선전보","전보유예 충원":"전보유예","조건부유예 충원":"조건부유예","명예퇴직신청자":"명예퇴직","관내 희망 내신자":"관내희망"};
+
+const params = new URLSearchParams(location.search);
+const ME = params.get("me") || localStorage.getItem("jb_me") || "";
+if (params.get("me")) localStorage.setItem("jb_me", params.get("me"));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num = v => { v = String(v ?? "").trim(); if (!v || v === "-") return 0; const n = parseInt(v, 10); return isNaN(n) ? 0 : n; };
+$("srcLink").href = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
+
+function parseCSV(t){
+  const rows=[]; let row=[], f="", q=false;
+  for (let i=0;i<t.length;i++){
+    const c=t[i];
+    if (q){ if (c==='"'){ if (t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if (c==='"') q=true;
+    else if (c===','){ row.push(f); f=""; }
+    else if (c==='\n'){ row.push(f); rows.push(row); row=[]; f=""; }
+    else if (c!=='\r') f+=c;
+  }
+  if (f!=="" || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+
+// 탭 하나 → 학교 블록 목록
+function parseTab(rows){
+  const schools=[]; let cur=null; let warn="";
+  for (const r of rows){
+    const A=(r[0]||"").trim(), B=(r[1]||"").replace(/\s+/g," ").trim();
+    const D=(r[3]||"").replace(/\s+/g,"").trim(), E=(r[4]||"").trim();
+    if (!warn && /^※/.test(A)) warn=A;
+    if (A && /\d/.test(A) && B && (E || D)) { // 새 학교 시작 (예: 동다03 구월중)
+      cur={code:A, name:B, group:(r[2]||"").trim(), reasons:{}, sum:{}, note:""};
+      schools.push(cur);
+    }
+    if (!cur) continue;
+    const vals=SUBJECTS.map((_,i)=>num(r[COL0+i]));
+    if (E) cur.reasons[E]=vals;
+    else if (D==="확정소요") cur.sum.fix=vals;
+    else if (D==="예정소요") cur.sum.plan=vals;
+    else if (D==="최대가능소요") cur.sum.max=vals;
+    const note=(r[63]||"").trim().replace(/^"+|"+$/g,""); if (note && note!=="-") cur.note=cur.note? cur.note+" / "+note : note;
+  }
+  return {schools, warn};
+}
+
+let DATA={}; // 탭이름 → schools
+async function load(){
+  $("reload").disabled=true;
+  const names=Object.keys(TABS); const errs=[];
+  await Promise.all(names.map(async n=>{
+    try{
+      const url=`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&gid=${TABS[n]}&_=${Date.now()}`;
+      const res=await fetch(url,{cache:"no-store"});
+      if(!res.ok) throw new Error(res.status);
+      const p=parseTab(parseCSV(await res.text()));
+      if(!p.schools.length) throw new Error("빈 탭");
+      DATA[n]=p.schools;
+      if(p.warn) $("warn").textContent=p.warn;
+    }catch(e){ errs.push(n); }
+  }));
+  $("fetched").textContent=new Date().toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("reload").disabled=false;
+  if(errs.length) $("fetched").innerHTML+=` <span class="err">(${esc(errs.join("·"))} 불러오기 실패 — 잠시 뒤 다시)</span>`;
+  render();
+}
+
+// ---- 선택 상태 ----
+const state={
+  subj: params.get("s") || localStorage.getItem("jb_subj") || "",
+  regions: new Set((params.get("r") || localStorage.getItem("jb_regions") || "관내").split(",").filter(Boolean)),
+  zero: false,
+};
+function save(){ localStorage.setItem("jb_subj",state.subj); localStorage.setItem("jb_regions",[...state.regions].join(",")); }
+
+function buildControls(){
+  const sel=$("subj");
+  sel.innerHTML=`<option value="">교과를 고르세요</option>`+SUBJECTS.map((s,i)=>s?`<option value="${i}">${esc(s)}</option>`:"").join("");
+  const idx=SUBJECTS.indexOf(state.subj); if(idx>=0) sel.value=idx;
+  sel.onchange=()=>{ state.subj=SUBJECTS[sel.value]||""; save(); render(); };
+  $("showZero").onchange=e=>{ state.zero=e.target.checked; render(); };
+  const box=$("regions");
+  box.innerHTML=`<span class="label">지역</span>`+REGIONS.map(g=>{
+    const dis=!g.tabs.length;
+    return `<label class="chk ${dis?"off":""}" title="${dis?"고등학교 전보현황 시트를 받으면 연결합니다":""}"><input type="checkbox" value="${g.key}" ${dis?"disabled":""}> ${esc(g.label)}${g.sub?` <small>${esc(g.sub)}</small>`:""}</label>`;
+  }).join("");
+  box.querySelectorAll("input").forEach(ch=>{
+    ch.checked=state.regions.has(ch.value);
+    ch.onchange=()=>{ ch.checked?state.regions.add(ch.value):state.regions.delete(ch.value); save(); render(); };
+  });
+}
+
+function tags(s,i){
+  const out=[];
+  for(const k of SUPPLY){ const v=s.reasons[k]?.[i]; if(v) out.push(`<span class="tag s">${SHORT[k]} ${v}</span>`); }
+  for(const k of FILL){ const v=s.reasons[k]?.[i]; if(v) out.push(`<span class="tag c">${k==="정원감소"?"정원감소":SHORT[k]+" 충원"} ${v}</span>`); }
+  for(const k of PLAN){ const v=s.reasons[k]?.[i]; if(v) out.push(`<span class="tag p">${SHORT[k]} ${v}</span>`); }
+  for(const k of Object.keys(s.reasons)){ if(![...SUPPLY,...FILL,...PLAN].includes(k)){ const v=s.reasons[k][i]; if(v) out.push(`<span class="tag">${esc(k)} ${v}</span>`);} }
+  return out.join("");
+}
+const cls=v=>v>0?"pos":v<0?"neg":"zero";
+
+function render(){
+  document.querySelectorAll("#regions .chk").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
+  const view=$("view");
+  if(!Object.keys(DATA).length) return;
+  const i=SUBJECTS.indexOf(state.subj);
+  if(i<0){ $("sumbar").hidden=true; view.innerHTML=`<div class="empty">위에서 <b>나의 교과</b>를 고르면, 체크한 지역의 학교별 소요·충원이 나옵니다.</div>`; return; }
+  const regs=REGIONS.filter(g=>state.regions.has(g.key));
+  if(!regs.length){ $("sumbar").hidden=true; view.innerHTML=`<div class="empty">지역을 하나 이상 체크하세요.</div>`; return; }
+  let T={fix:0,plan:0,max:0}, html="";
+  for(const g of regs){
+    if(!g.tabs.length){ html+=`<div class="region">${esc(g.label)} <small>고등학교 전보현황 시트가 아직 연결되지 않았어요</small></div>`; continue; }
+    let list=[];
+    for(const t of g.tabs) for(const s of (DATA[t]||[])) list.push({...s, tab:t});
+    const rowsAll=list.map(s=>({s, fix:s.sum.fix?.[i]||0, plan:s.sum.plan?.[i]||0, max:s.sum.max?.[i]||0, any:Object.values(s.reasons).some(a=>a[i])}));
+    const rows=rowsAll.filter(r=>state.zero||r.fix||r.plan||r.max||r.any).sort((a,b)=>b.max-a.max||b.fix-a.fix||a.s.code.localeCompare(b.s.code));
+    const sub=rowsAll.reduce((a,r)=>(a.fix+=r.fix,a.plan+=r.plan,a.max+=r.max,a),{fix:0,plan:0,max:0});
+    T.fix+=sub.fix; T.plan+=sub.plan; T.max+=sub.max;
+    html+=`<div class="region">${esc(g.label)}${g.sub?` <small>(${esc(g.sub)})</small>`:""} <small>학교 ${rowsAll.length}곳 · ${esc(state.subj)} 확정 ${sub.fix} · 예정 ${sub.plan} · 최대 ${sub.max}</small></div>`;
+    if(!rows.length){ html+=`<div class="empty">${esc(state.subj)} 소요·충원이 있는 학교가 없어요.</div>`; continue; }
+    html+=`<table><thead><tr><th>학교</th><th class="n">확정</th><th class="n">예정</th><th class="n">최대</th><th class="hide">사유(소요 / <span class="neg">충원</span> / <span class="plan">예정</span>)</th></tr></thead><tbody>`+
+      rows.map(r=>{ const s=r.s; const me=ME && s.name.replace(/\s/g,"")===ME.replace(/\s/g,"");
+        return `<tr class="${me?"me":""}"><td class="school">${esc(s.name)}${me?" ★":""}<small>${esc(s.code)}${s.group?" · "+esc(s.group):""}${g.tabs.length>1?" · "+esc(s.tab):""}</small><div class="why" style="margin-top:4px" data-m>${""}</div></td>
+          <td class="n ${cls(r.fix)}"><b>${r.fix}</b></td><td class="n ${r.plan?"plan":"zero"}"><b>${r.plan}</b></td><td class="n ${cls(r.max)}"><b>${r.max}</b></td>
+          <td class="hide"><div class="why">${tags(s,i)||'<span class="zero">-</span>'}</div>${s.note?`<div class="note">비고: ${esc(s.note)}</div>`:""}</td></tr>`;}).join("")+`</tbody></table>`;
+  }
+  $("sumbar").hidden=false; $("sFix").textContent=T.fix; $("sPlan").textContent=T.plan; $("sMax").textContent=T.max;
+  view.innerHTML=html;
+  // 좁은 화면: 사유를 학교 칸 아래에
+  if(matchMedia("(max-width:620px)").matches){
+    view.querySelectorAll("tbody tr").forEach(tr=>{ const w=tr.querySelector("td.hide .why"); const m=tr.querySelector("[data-m]"); if(w&&m) m.innerHTML=w.innerHTML; });
+  }
+}
+
+buildControls();
+$("reload").onclick=load;
+load();
+setInterval(load, 5*60*1000);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden) load(); });
+</script>
+</body>
+</html>
