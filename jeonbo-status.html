@@ -39,6 +39,9 @@ h1{font-size:clamp(22px,4.6vw,28px);line-height:1.25;margin:6px 0 8px;letter-spa
 .meta b{color:var(--text)}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;text-decoration:none;color:inherit}
 .btn:hover{border-color:var(--accent);color:var(--accent)}
+.sheetbtn{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:#188038;color:#fff;border-radius:12px;padding:10px 16px;font-size:15px;font-weight:700;text-decoration:none;box-shadow:var(--shadow)}
+.sheetbtn:hover{background:#137333;color:#fff}
+.sheetbtn small{font-weight:500;opacity:.85;font-size:12.5px}
 .warn{font-size:12.5px;color:var(--sub);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0 0;white-space:pre-line}
 .panel{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -91,9 +94,9 @@ tr.me td{background:var(--accent-soft)}
       <span>시트에서 불러온 시각 <b id="fetched">-</b></span>
       <span>5분마다 자동 갱신</span>
       <button class="btn" id="reload" type="button">지금 새로 불러오기</button>
-      <a class="btn" id="srcLink" target="_blank" rel="noopener">원본 시트</a>
       <a class="btn" id="backLink" href="./">← 초빙·우선전보 현황</a>
     </div>
+    <a class="sheetbtn" id="srcLink" href="https://bit.ly/ice2027m" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>교육청 전보현황 스프레드시트 바로가기 <small>(원본·전체 표)</small></a>
     <div class="warn" id="warn">※ 본 전보현황은 확정된 것이 아니고 수시로 변동될 수 있으므로 전보 참고용으로만 활용하시기 바랍니다.</div>
   </header>
 
@@ -148,7 +151,6 @@ if (params.get("me")) localStorage.setItem("jb_me", params.get("me"));
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const num = v => { v = String(v ?? "").trim(); if (!v || v === "-") return 0; const n = parseInt(v, 10); return isNaN(n) ? 0 : n; };
-$("srcLink").href = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/edit`;
 
 function parseCSV(t){
   const rows=[]; let row=[], f="", q=false;
