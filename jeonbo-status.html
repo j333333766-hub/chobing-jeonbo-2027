@@ -74,6 +74,10 @@ tr.me td{background:var(--accent-soft)}
 .tag.s{background:var(--fix-soft);color:var(--fix)}
 .tag.p{background:var(--plan-soft);color:var(--plan)}
 .tag.c{background:var(--minus-soft);color:var(--minus)}
+.tag.m{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.info{background:var(--accent-soft);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:13.5px}
+.info b{color:var(--accent)}
+.info .src{display:block;margin-top:4px;font-size:12px;color:var(--sub)}
 .empty{color:var(--sub);background:var(--surface);border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;font-size:14px}
 .note{font-size:12.5px;color:var(--sub);margin-top:6px}
 .loading{padding:30px;text-align:center;color:var(--sub)}
@@ -120,6 +124,7 @@ tr.me td{background:var(--accent-soft)}
   <p class="note">
     · <b>확정 소요</b> = 정원증가·정년퇴직·만기전보·미발령/면직·별도정원 − (정원감소·초빙·우선전보·전보유예 충원)<br>
     · <b>예정 소요</b> = 명예퇴직 신청자 + 관내 희망 내신자(본인이 취소할 수 있음) · <b>최대 가능</b> = 확정 + 예정<br>
+    · <b>남교사 우선</b> 표시 = 동부 공문(중등교육과-27987, 2026. 11. 27.)의 교원양성 적정 배치 우선전보 대상교(남교사) 10곳<br>
     · 사회·과학은 정원과목별로 전보하되, 충원할 때 교과군 안의 과목으로 배치할 수 있어요.<br>
     · 숫자는 교육지원청 「2027 중학교 전보현황(열람용)」 시트를 그대로 읽어 온 것입니다. 원본이 바뀌면 이 화면도 바뀝니다.
   </p>
@@ -139,6 +144,13 @@ const REGIONS = [
   {key:"중고", label:"중고", sub:"고교 시트 없음", tabs:[]},
 ];
 const SUBJECTS = ["국어","도덕윤리","통합사회","일반사회","지리","역사","수학","통합과학","물리","화학","생물","지구과학","체육","음악","미술","영어","일본어","중국어","독일어","프랑스어","스페인어","한문","정보컴퓨터","가정","기술","기계","재료","전기","전자","통신","화공","섬유","건축","토목","상업","디자인","세라믹","사진","인쇄","관광","식품가공","의상","조리","미용","냉동","항해기관","수산해양","연극영화","동물자원","","수석교사","진로진학상담","보건","영양","사서","전문상담","특수"];
+// 동부 공문 중등교육과-27987(2026.11.27., 구월중학교-17247 접수): 교원양성 적정 배치 우선전보 대상교
+const BALANCE = {
+  tab:"동부", label:"양성 적정 배치 우선전보 대상교(남교사)",
+  src:"동부교육지원청 중등교육과-27987(2026. 11. 27.)",
+  schools:{"동다09":"만수여자중","동다14":"연수중","동다15":"연성중","동다16":"만성중","동다19":"인천여자중","동다23":"논곡중","동다26":"능허대중","동다28":"인천논현중","동다32":"인천서창중","동다38":"인천미송중"},
+};
+const isBal = s => s.tab===BALANCE.tab && BALANCE.schools[String(s.code).replace(/\s/g,"")];
 const COL0 = 5; // F열부터 과목
 const SUPPLY = ["정원증가","정년퇴직예정","만기 전보자","미발령, 면직","별도정원 확정"];
 const FILL = ["정원감소","초빙 충원","우선전보 충원","전보유예 충원","조건부유예 충원"];
@@ -262,10 +274,11 @@ function render(){
     const sub=rowsAll.reduce((a,r)=>(a.fix+=r.fix,a.plan+=r.plan,a.max+=r.max,a),{fix:0,plan:0,max:0});
     T.fix+=sub.fix; T.plan+=sub.plan; T.max+=sub.max;
     html+=`<div class="region">${esc(g.label)}${g.sub?` <small>(${esc(g.sub)})</small>`:""} <small>학교 ${rowsAll.length}곳 · ${esc(state.subj)} 확정 ${sub.fix} · 예정 ${sub.plan} · 최대 ${sub.max}</small></div>`;
+    if(g.tabs.includes(BALANCE.tab)) html+=`<div class="info"><b>남교사 우선전보 대상교</b>(교원양성 적정 배치) — ${Object.values(BALANCE.schools).map(esc).join(" · ")}<span class="src">${esc(BALANCE.src)} · 남교사는 이 학교들로 우선전보될 수 있어요. 표에서는 <span class="tag m">남교사 우선</span> 표시.</span></div>`;
     if(!rows.length){ html+=`<div class="empty">${esc(state.subj)} 소요·충원이 있는 학교가 없어요.</div>`; continue; }
     html+=`<table><thead><tr><th>학교</th><th class="n">확정</th><th class="n">예정</th><th class="n">최대</th><th class="hide">사유(소요 / <span class="neg">충원</span> / <span class="plan">예정</span>)</th></tr></thead><tbody>`+
       rows.map(r=>{ const s=r.s; const me=ME && s.name.replace(/\s/g,"")===ME.replace(/\s/g,"");
-        return `<tr class="${me?"me":""}"><td class="school">${esc(s.name)}${me?" ★":""}<small>${esc(s.code)}${s.group?" · "+esc(s.group):""}${g.tabs.length>1?" · "+esc(s.tab):""}</small><div class="why" style="margin-top:4px" data-m>${""}</div></td>
+        return `<tr class="${me?"me":""}"><td class="school">${esc(s.name)}${me?" ★":""}<small>${esc(s.code)}${s.group?" · "+esc(s.group):""}${g.tabs.length>1?" · "+esc(s.tab):""}</small>${isBal(s)?`<span class="tag m" title="${esc(BALANCE.label)} · ${esc(BALANCE.src)}">남교사 우선</span>`:""}<div class="why" style="margin-top:4px" data-m>${""}</div></td>
           <td class="n ${cls(r.fix)}"><b>${r.fix}</b></td><td class="n ${r.plan?"plan":"zero"}"><b>${r.plan}</b></td><td class="n ${cls(r.max)}"><b>${r.max}</b></td>
           <td class="hide"><div class="why">${tags(s,i)||'<span class="zero">-</span>'}</div>${s.note?`<div class="note">비고: ${esc(s.note)}</div>`:""}</td></tr>`;}).join("")+`</tbody></table>`;
   }
